@@ -1,0 +1,18 @@
+# Nvim - no subas plugins ni caches
+nvim/.config/nvim/.git/
+**/plugin/
+**/.DS_Store
+**/node_modules/
+
+# Zsh
+zsh/.zsh_history
+zsh/.zcompdump*
+
+# Tmux
+tmux/.tmux/plugins/
+tmux/.tmux/resurrect/
+
+# Secrets - NUNCA subas esto
+*.pem
+*.key
+.env
