@@ -16,3 +16,11 @@ tmux/.tmux/resurrect/
 *.pem
 *.key
 .env
+
+# Basura de sesiones que se cuela en nvim
+**/.initnet*
+**/.initsession*
+**/plenary_curl_*.headers
+ICEauthority
+dconf/
+dbus-1/
