@@ -24,3 +24,8 @@ tmux/.tmux/resurrect/
 ICEauthority
 dconf/
 dbus-1/
+# Logs de tmux
+tmux-*.log
+tmux-client-*.log
+tmux-server-*.log
+*.log
