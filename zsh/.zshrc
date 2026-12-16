@@ -134,7 +134,6 @@ PROMPT_DIRTRIM=2
 eval "$(zoxide init zsh)"
 alias ls=lsd
 
-export XDG_RUNTIME_DIR=$HOME/.config/nvim/
 alias ezsh='nvim ~/.zshrc'
 alias szsh='source ~/.zshrc'
 alias v='nvim'

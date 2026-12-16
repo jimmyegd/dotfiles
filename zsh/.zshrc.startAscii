@@ -333,7 +333,7 @@ elif (("$ranNum"=="15")) ; then
 
 elif (("$ranNum"=="16")) ; then
 
-  neofetch
+  fastfetch
 
 
 elif (("$ranNum"=="17")) ; then

@@ -23,7 +23,7 @@ hl.monitor({
 	output = "",
 	mode = "preferred",
 	position = "auto",
-	scale = "auto",
+	scale = "1",
 })
 
 ---------------------
@@ -218,6 +218,17 @@ hl.config({
 		allow_new_top_layers_over_existing_fullscreen = true, -- Set to false to make newly mapped top layers render below existing covering fullscreen window
 	},
 })
+hl.window_rule({
+	name = "zoom-meeting-popups",
+	match = {
+		class = "^(zoom)$",
+		xwayland = true,
+		title = "^(menu window|confirm window|)$",
+	},
+	float = true,
+	stay_focused = true,
+	no_initial_focus = false,
+})
 
 ---------------
 ---- INPUT ----
@@ -267,6 +278,7 @@ hl.bind(mainMod .. " + Return", hl.dsp.window.fullscreen({ action = "toggle" }))
 hl.bind(mainMod .. " + TAB", function()
 	hl.dispatch(hl.dsp.window.cycle_next())
 end)
+
 hl.bind(mainMod .. " + M", function()
 	hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
 end)
@@ -303,7 +315,42 @@ hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("grim - | wl-copy"))
 
 -- Scratchpad movido a U porque S ya es screenshot
 hl.bind(mainMod .. " + U", hl.dsp.workspace.toggle_special("magic"))
+
 hl.bind(mainMod .. " + SHIFT + U", hl.dsp.window.move({ workspace = "special:magic" }))
+
+-- SUPER + B send current window to tha back
+hl.bind(mainMod .. " + SHIFT + B", function()
+	local active = hl.get_active_window()
+	if not active then
+		return
+	end
+
+	local ws = hl.get_active_workspace()
+	local windows = hl.get_workspace_windows(ws)
+
+	-- 1. Envía la ventana actual al fondo
+	hl.dispatch(hl.dsp.window.alter_zorder({ mode = "bottom" }))
+
+	-- 2. Busca la ventana con MAYOR focus_history_id (la que lleva más tiempo abajo)
+	local next_win = nil
+	local oldest_id = -1
+
+	for _, w in ipairs(windows) do
+		if w.address ~= active.address and w.floating == active.floating then
+			local hist_id = w.focus_history_id or 0
+			if hist_id > oldest_id then
+				oldest_id = hist_id
+				next_win = w
+			end
+		end
+	end
+
+	-- 3. Enfócala y súbela al frente
+	if next_win then
+		hl.dispatch(hl.dsp.focus({ window = next_win }))
+		hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top" }))
+	end
+end)
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
@@ -426,11 +473,11 @@ hl.window_rule({
 
 -- 2. EXCEPCIÓN: Terminales en tiling normal (comportamiento por defecto)
 -- Esta regla va DESPUÉS porque es la que gana
-hl.window_rule({
-	name = "tile-terminals",
-	match = { class = "^(kitty|Alacritty|foot|ghostty|wezterm|kitty|org.wezfurlong.wezterm|com.mitchellh.ghostty)$" },
-
-	float = false,
-	-- Para que no te quede flotando por la regla anterior, la forzamos a tiled
-	-- Si usas dwindle, esto la deja como siempre
-})
+-- hl.window_rule({
+-- 	name = "tile-terminals",
+-- 	match = { class = "^(kitty|Alacritty|foot|ghostty|wezterm|kitty|org.wezfurlong.wezterm|com.mitchellh.ghostty)$" },
+--
+-- 	float = false,
+-- 	-- Para que no te quede flotando por la regla anterior, la forzamos a tiled
+-- 	-- Si usas dwindle, esto la deja como siempre
+-- })
