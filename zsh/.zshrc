@@ -79,7 +79,7 @@ export EDITOR=nvim
 # Custom plugins may be added to $ZSH_CUSTOM/plugins/
 # Example format: plugins=(rails git textmate ruby lighthouse)
 # Add wisely, as too many plugins slow down shell startup.
-plugins=(git  zsh-vi-mode zsh-autosuggestions fast-syntax-highlighting zsh-autocomplete zsh-syntax-highlighting)
+plugins=(git zsh-vi-mode zsh-autosuggestions fast-syntax-highlighting zsh-syntax-highlighting)
 # plugins=(
 #     git
 #     zsh-vi-mode

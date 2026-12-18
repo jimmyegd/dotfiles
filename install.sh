@@ -29,7 +29,7 @@ install_arch() {
 
   # --- Hyprland + deps para screenshot ---
   sudo pacman -Sy --noconfirm --needed \
-    hyprland kitty wofi waybar hyprpaper \
+    hyprland kitty wofi waybar hyprpaper hyprsunset \
     grim slurp wl-clipboard swappy \
     brightnessctl playerctl wpctl
 
@@ -100,16 +100,18 @@ stow_hypr() {
 
   cd "$HOME/dotfiles" || return 1
 
-  # Si ya existe una config real de hypr (no symlink), la respaldamos
-  if [ -f "$HOME/.config/hypr/hyprland.lua" ] && [ ! -L "$HOME/.config/hypr/hyprland.lua" ]; then
-    echo ">>> Respaldo tu hyprland.lua viejo"
-    mkdir -p "$HOME/.config/hypr.bak"
-    mv "$HOME/.config/hypr/hyprland.lua" "$HOME/.config/hypr.bak/hyprland.lua.$(date +%Y-%m-%d_%H-%M-%S)"
-  fi
+  for file in hyprland.lua hyprsunset.conf; do
+    if [ -f "$HOME/.config/hypr/$file" ] && [ ! -L "$HOME/.config/hypr/$file" ]; then
+      echo ">>> Respaldo tu $file viejo"
+      mv "$HOME/.config/hypr/$file" "$HOME/.config/hypr.bak/${file}.$(date +%Y-%m-%d_%H-%M-%S)"
+    fi
+  done
 
   # --restow para que si ya estaba, lo actualice sin error
   stow --restow hypr
   echo "✅ Hyprland linkeado: ~/.config/hypr/hyprland.lua -> ~/dotfiles/hypr/.config/hypr/hyprland.lua"
+  # Habilitar servicio de usuario de hyprsunset para control de brillo
+  systemctl --user enable --now hyprsunset.service 2>/dev/null || true
 }
 
 # === Fix Avante: compilar manualmente ===

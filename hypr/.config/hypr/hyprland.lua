@@ -242,7 +242,7 @@ hl.config({
 		kb_options = "",
 		kb_rules = "",
 
-		follow_mouse = 0,
+		follow_mouse = 1,
 
 		sensitivity = 0, -- -1.0 - 1.0, 0 means no modification.
 
@@ -275,9 +275,53 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + F", hl.dsp.exec_cmd("firefox"))
 hl.bind(mainMod .. " + Return", hl.dsp.window.fullscreen({ action = "toggle" }))
+
+-- 1. Iniciar hyprsunset silenciosamente una sola vez al arrancar Hyprland
+
+-- 2. Atajos para subir y bajar brillo (se repiten al mantener pulsado)
+hl.bind(mainMod .. "+ Up", hl.dsp.exec_cmd("hyprctl hyprsunset gamma +10"), { repeating = true })
+hl.bind(mainMod .. "+ Down", hl.dsp.exec_cmd("hyprctl hyprsunset gamma -10"), { repeating = true })
+
+-- Atajo opcional para restaurar el brillo al 100% (mainMod + 0)
+hl.bind(mainMod .. "+ BackSpace", hl.dsp.exec_cmd("hyprctl hyprsunset gamma 100"))
+
+-- SUPER + B send current window to tha back
 hl.bind(mainMod .. " + TAB", function()
-	hl.dispatch(hl.dsp.window.cycle_next())
+	local active = hl.get_active_window()
+	if not active then
+		return
+	end
+
+	local ws = hl.get_active_workspace()
+	local windows = hl.get_workspace_windows(ws)
+
+	-- 1. Envía la ventana actual al fondo
+	hl.dispatch(hl.dsp.window.alter_zorder({ mode = "bottom" }))
+
+	-- 2. Busca la ventana con MAYOR focus_history_id (la que lleva más tiempo abajo)
+	local next_win = nil
+	local oldest_id = -1
+
+	for _, w in ipairs(windows) do
+		if w.address ~= active.address and w.floating == active.floating then
+			local hist_id = w.focus_history_id or 0
+			if hist_id > oldest_id then
+				oldest_id = hist_id
+				next_win = w
+			end
+		end
+	end
+
+	-- 3. Enfócala y súbela al frente
+	if next_win then
+		hl.dispatch(hl.dsp.focus({ window = next_win }))
+		hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top" }))
+	end
 end)
+
+-- hl.bind(mainMod .. " + TAB", function()
+-- 	hl.dispatch(hl.dsp.window.cycle_next())
+-- end)
 
 hl.bind(mainMod .. " + M", function()
 	hl.dispatch(hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" }))
@@ -317,40 +361,6 @@ hl.bind(mainMod .. " + Print", hl.dsp.exec_cmd("grim - | wl-copy"))
 hl.bind(mainMod .. " + U", hl.dsp.workspace.toggle_special("magic"))
 
 hl.bind(mainMod .. " + SHIFT + U", hl.dsp.window.move({ workspace = "special:magic" }))
-
--- SUPER + B send current window to tha back
-hl.bind(mainMod .. " + SHIFT + B", function()
-	local active = hl.get_active_window()
-	if not active then
-		return
-	end
-
-	local ws = hl.get_active_workspace()
-	local windows = hl.get_workspace_windows(ws)
-
-	-- 1. Envía la ventana actual al fondo
-	hl.dispatch(hl.dsp.window.alter_zorder({ mode = "bottom" }))
-
-	-- 2. Busca la ventana con MAYOR focus_history_id (la que lleva más tiempo abajo)
-	local next_win = nil
-	local oldest_id = -1
-
-	for _, w in ipairs(windows) do
-		if w.address ~= active.address and w.floating == active.floating then
-			local hist_id = w.focus_history_id or 0
-			if hist_id > oldest_id then
-				oldest_id = hist_id
-				next_win = w
-			end
-		end
-	end
-
-	-- 3. Enfócala y súbela al frente
-	if next_win then
-		hl.dispatch(hl.dsp.focus({ window = next_win }))
-		hl.dispatch(hl.dsp.window.alter_zorder({ mode = "top" }))
-	end
-end)
 
 -- Move focus with mainMod + arrow keys
 hl.bind(mainMod .. " + left", hl.dsp.focus({ direction = "left" }))
